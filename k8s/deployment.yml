@@ -1,0 +1,50 @@
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: solvative-nodejs
+
+spec:
+  replicas: 2
+
+  selector:
+    matchLabels:
+      app: solvative-nodejs
+
+  template:
+    metadata:
+      labels:
+        app: solvative-nodejs
+
+    spec:
+      containers:
+        - name: solvative-nodejs
+
+          image: naikpratiksha06/solvative-nodejs:latest
+
+          imagePullPolicy: Always
+
+          ports:
+            - containerPort: 3000
+
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 3000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 3000
+            initialDelaySeconds: 10
+            periodSeconds: 15
+
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "64Mi"
+            limits:
+              cpu: "500m"
+              memory: "256Mi"
