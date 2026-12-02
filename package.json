@@ -1,0 +1,10 @@
+{
+  "name": "solvative-nodejs",
+  "version": "1.0.0",
+  "description": "Node.js redirect application",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js",
+    "test": "node --test"
+  }
+}
