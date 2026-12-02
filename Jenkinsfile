@@ -1,0 +1,128 @@
+
+pipeline {
+
+    agent any
+
+    environment {
+        DOCKER_IMAGE = 'naikpratiksha06/solvative-nodejs:latest'
+        IMAGE_TAG = "${BUILD_NUMBER}"
+    }
+
+    stages {
+
+        stage('Git Checkout') {
+            steps {
+                echo 'Checking out source code from GitHub'
+                checkout scm
+            }
+        }
+
+        stage('Build') {
+            steps {
+                echo 'Building Node.js application'
+
+                sh '''
+                    docker run --rm \
+                    -v "$WORKSPACE:/app" \
+                    -w /app \
+                    node:22-alpine \
+                    sh -c "npm ci && npm run"
+                '''
+            }
+        }
+
+        stage('Test') {
+            steps {
+                echo 'Running Node.js tests'
+
+                sh '''
+                    docker run --rm \
+                    -v "$WORKSPACE:/app" \
+                    -w /app \
+                    node:22-alpine \
+                    npm test
+                '''
+            }
+        }
+
+        stage('Docker Build') {
+            steps {
+                echo 'Building Docker image'
+
+                sh '''
+                    docker build \
+                    -t ${DOCKER_IMAGE}:${IMAGE_TAG} \
+                    -t ${DOCKER_IMAGE}:latest .
+                '''
+            }
+        }
+
+        stage('Docker Push') {
+            steps {
+
+                withCredentials([
+                    usernamePassword(
+                        credentialsId: 'dockerhub-creds',
+                        usernameVariable: 'DOCKER_USER',
+                        passwordVariable: 'DOCKER_PASS'
+                    )
+                ]) {
+
+                    sh '''
+                        echo "$DOCKER_PASS" | docker login \
+                        -u "$DOCKER_USER" --password-stdin
+
+                        docker push ${DOCKER_IMAGE}:${IMAGE_TAG}
+                        docker push ${DOCKER_IMAGE}:latest
+
+                        docker logout
+                    '''
+                }
+            }
+        }
+
+        stage('Deploy to Kubernetes') {
+            steps {
+
+                withCredentials([
+                    file(
+                        credentialsId: 'k8s-kubeconfig',
+                        variable: 'KUBECONFIG'
+                    )
+                ]) {
+
+                    sh '''
+                        kubectl apply -f k8s/deployment.yaml
+
+                        kubectl set image deployment/solvative-nodejs \
+                        solvative-nodejs=${DOCKER_IMAGE}:${IMAGE_TAG}
+
+                        kubectl apply -f k8s/service.yaml
+
+                        kubectl rollout status \
+                        deployment/solvative-nodejs \
+                        --timeout=180s
+
+                        kubectl get pods -o wide
+                        kubectl get services
+                    '''
+                }
+            }
+        }
+    }
+
+    post {
+        success {
+            echo 'SUCCESS: Application deployed to Kubernetes'
+        }
+
+        failure {
+            echo 'FAILURE: Please check Jenkins console output'
+        }
+
+        always {
+            sh 'docker image prune -f || true'
+            cleanWs()
+        }
+    }
+}
