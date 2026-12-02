@@ -92,19 +92,27 @@ pipeline {
                 ]) {
 
                     sh '''
-                        kubectl apply -f k8s/deployment.yaml
+                        kubectl create namespace solvative \
+                        --dry-run=client -o yaml | kubectl apply -f -
+                        
+                        kubectl apply -n solvative \
+                        -f k8s/deployment.yaml
 
                         kubectl set image deployment/solvative-nodejs \
-                        solvative-nodejs=${DOCKER_IMAGE}:${IMAGE_TAG}
+                        solvative-nodejs=${DOCKER_IMAGE}:${IMAGE_TAG} \
+                        -n solvative
 
-                        kubectl apply -f k8s/service.yaml
+                        kubectl apply -n solvative \
+                        -f k8s/service.yaml
 
                         kubectl rollout status \
                         deployment/solvative-nodejs \
+                        -n solvative \
                         --timeout=180s
 
-                        kubectl get pods -o wide
-                        kubectl get services
+                        kubectl get pods -n solvative -o wide
+
+                        kubectl get svc -n solvative
                     '''
                 }
             }
