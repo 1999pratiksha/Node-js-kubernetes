@@ -4,7 +4,7 @@ pipeline {
     agent any
 
     environment {
-        DOCKER_IMAGE = 'naikpratiksha06/solvative-nodejs:latest'
+        DOCKER_IMAGE = 'naikpratiksha06/solvative-nodejs'
         IMAGE_TAG = "${BUILD_NUMBER}"
     }
 

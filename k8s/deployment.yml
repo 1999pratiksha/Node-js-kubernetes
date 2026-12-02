@@ -20,7 +20,7 @@ spec:
       containers:
         - name: solvative-nodejs
 
-          image: naikpratiksha06/solvative-nodejs:latest
+          image: naikpratiksha06/solvative-nodejs
 
           imagePullPolicy: Always
 
