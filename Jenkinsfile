@@ -34,7 +34,7 @@ pipeline {
         stage('Test') {
             steps {
                 echo 'Running Node.js tests'
-
+                timeout(time: 3, unit: 'MINUTES') {
                 sh '''
                     docker run --rm \
                     -v "$WORKSPACE:/app" \
@@ -42,6 +42,7 @@ pipeline {
                     node:22-alpine \
                     npm test
                 '''
+                }
             }
         }
 
