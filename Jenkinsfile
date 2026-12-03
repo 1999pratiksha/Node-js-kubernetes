@@ -2,6 +2,10 @@
 pipeline {
 
     agent any
+    options {
+        disableConcurrentBuilds(abortPrevious: true)
+        timestamps()
+    }
 
     environment {
         DOCKER_IMAGE = 'naikpratiksha06/solvative-nodejs'
