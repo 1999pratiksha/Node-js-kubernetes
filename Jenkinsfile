@@ -96,14 +96,14 @@ pipeline {
                         --dry-run=client -o yaml | kubectl apply -f -
                         
                         kubectl apply -n solvative \
-                        -f k8s/deployment.yaml
+                        -f k8s/deployment.yml
 
                         kubectl set image deployment/solvative-nodejs \
                         solvative-nodejs=${DOCKER_IMAGE}:${IMAGE_TAG} \
                         -n solvative
 
                         kubectl apply -n solvative \
-                        -f k8s/service.yaml
+                        -f k8s/service.yml
 
                         kubectl rollout status \
                         deployment/solvative-nodejs \
