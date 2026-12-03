@@ -93,7 +93,7 @@ pipeline {
 
                     sh '''
                         kubectl create namespace solvative \
-                        --dry-run=client -o yaml | kubectl apply -f -
+                        --dry-run=client -o yml | kubectl apply -f -
                         
                         kubectl apply -n solvative \
                         -f k8s/deployment.yml
